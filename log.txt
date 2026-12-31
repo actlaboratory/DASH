@@ -972,21 +972,27 @@ AIVIS Core ストリーミング化 作業ログ
 - 確認: キャッシュの directml-license だけをよけて PYTHONIOENCODING=cp1252 でビルド → 修正前は同じ
   UnicodeEncodeError で止まり、修正後は最後まで通る。ダウンロードし直したファイルは以前のものと同一。
 - この先 (リリースの作成、actlab.org への登録、組織のシークレット) は、修正を push して再実行しないと分からない。
+- 修正を f3f8f8b としてコミット・push (ユーザー指示)。run 42370231325: checks 成功、build 成功 (4分24秒)、deploy 成功。
+  - リリース DASH-latestcommit (Snapshot) ができた: DASH-snapshot.zip (1.74GB)、
+    Direct.Aivis.Streaming.Handler-2611.7.871.nvda-addon (1.74GB)、DASH-snapshot_info.json。
+    ファイル 1 つあたり 2GiB の上限には収まっている (同梱物を増やして超えると deploy が失敗する)。
+  - アーティファクトは 3.24GiB。tools/build.py (VSU) が zip (output/ ごと) と .nvda-addon の両方を出すので、
+    アドオンが 2 回入っている (VSU と同じ作り。公開リポジトリなので保存容量は課金対象外)。
+  - actlab.org への登録 (addAlphaVersion): 組織のシークレット SCRIPT_PASSWORD は渡っている (ログで *** に伏せられている)。
+    サーバーの返事は {"code":404,"message":"Requested repo_name is not registed."}。DASH をサーバーに登録するまでは
+    この返事になる (curl は HTTP の返事を見ないので、手順としては成功扱い)。
 
 未確認・今後の課題 (2026-11-07 更新)
   公開前に必要なこと
-  - 初回コミットと push (ユーザーが後で行う)。push で snapshot ワークフローが動くので、実際の GitHub Actions での
-    初回ビルド (約 1.7GB のダウンロード、DASH-latestcommit のリリース、actlab.org への登録) を確認する。
-    組織のシークレット (SCRIPT_PASSWORD, SLACK_ALERT_WEBHOOK_URL) が DASH から使えるかもここで分かる。
-  - アップデートサーバーへの DASH の登録 (今は name=DASH で 404 "Requested name is not registed.")。
-    登録後に NVDA メニューの「アップデートを確認」を実機で確認する。
-  - 実機 NVDA での確認 (残り):
-    - AivisSpeech が入っていない PC で、同梱物 (BERT fp32・「まお」・tsqyomi) だけで動くか (模擬環境でしか確認していない)
-    - CUDA の DLL が読めないときに CPU で動き続けること (まれな場合。模擬環境でしか確認していない)
-    - onnxruntime-directml 1.23.0 にした版での声の切り替え (模擬環境では 2.1〜2.4 秒) と、古い形式のモデルの声
-      (ffcb0f8e…) で読み上げること
-  (確認済み: DASH への改名後の動作、NVDA メニューの音声モデルのダウンロード・試聴・削除、AivisSpeech の辞書の
-   インストール・削除、CUDA 加速のインストールとダイアログの読み上げ)
+  - (済) 初回コミットと push、GitHub Actions のビルドとスナップショットのリリース (2026-11-07)。
+  - actlab.org への DASH の登録 (アップデートサーバー name=DASH と、スナップショットの登録 repo_name=actlaboratory/DASH の
+    どちらも 404 "not registed")。登録後にスナップショットの登録の返事と、NVDA メニューの「アップデートを確認」を確認する。
+  - 正式リリース (x.y.z のタグ → release.yml) はまだ試していない。
+  - (済) 実機 NVDA での確認: GitHub Actions のスナップショット版 (2611.7.871) で確認完了 (ユーザー報告、2026-11-07)。
+    対象: 声の切り替え (onnxruntime-directml 1.23.0)、古い形式のモデルの声、翻訳 (日本語/英語) と説明書、
+    同梱物だけでの動作、CUDA の DLL が読めないときの CPU での継続。
+    (それ以前に確認済み: DASH への改名後の動作、音声モデルのダウンロード・試聴・削除、AivisSpeech の辞書の
+     インストール・削除、CUDA 加速のインストールとダイアログの読み上げ)
 
   わかっている制限・改善の余地
   - 声を切り替えた直後の 1 回目は、モデルの読み込みで最初の音まで約 2.1〜2.4 秒 (CPU) / 約 2.3〜3.1 秒 (CUDA) かかる
