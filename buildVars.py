@@ -11,8 +11,8 @@ def _(arg):
 
 
 # tools/bumpup.py が下の 2 行を書き換える (スナップショットのビルドでも一時的に書き換える)
-ADDON_VERSION = "0.1.0"
-ADDON_RELEASE_DATE = "2026-11-04"
+ADDON_VERSION = "1.0.0"
+ADDON_RELEASE_DATE = "2026-12-31"
 ADDON_NAME = "Direct Aivis Streaming Handler"
 ADDON_KEYWORD = "DASH"
 
